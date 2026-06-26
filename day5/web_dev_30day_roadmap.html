@@ -1,0 +1,222 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .roadmap { padding: 1.5rem 0; }
+  .header-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab { padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); font-size: 13px; cursor: pointer; background: var(--surface-1); color: var(--text-secondary); transition: all 0.15s; }
+  .tab.active { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); font-weight: 500; }
+  .tab:hover:not(.active) { background: var(--surface-2); border-color: var(--border-strong); }
+  .week-panel { display: none; }
+  .week-panel.active { display: block; }
+  .week-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 1.25rem; padding: 1rem 1.25rem; background: var(--surface-2); border-radius: 12px; border: 0.5px solid var(--border); }
+  .week-badge { min-width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .week-meta { flex: 1; }
+  .week-title { font-size: 16px; font-weight: 500; color: var(--text-primary); margin-bottom: 3px; }
+  .week-milestone { font-size: 13px; color: var(--text-secondary); }
+  .milestone-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--bg-success); color: var(--text-success); font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: var(--radius); margin-top: 5px; }
+  .section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 1.25rem 0 0.6rem; }
+  .day-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .day-card { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem; }
+  .day-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+  .day-task { font-size: 13px; color: var(--text-primary); line-height: 1.4; }
+  .day-time { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .resource-list { display: flex; flex-direction: column; gap: 6px; }
+  .resource-item { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.85rem; background: var(--surface-1); border: 0.5px solid var(--border); border-radius: var(--radius); }
+  .resource-icon { font-size: 15px; color: var(--text-accent); min-width: 18px; }
+  .resource-text { flex: 1; }
+  .resource-name { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+  .resource-desc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .resource-type { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .type-free { background: var(--bg-success); color: var(--text-success); }
+  .type-video { background: var(--bg-accent); color: var(--text-accent); }
+  .type-docs { background: var(--bg-warning); color: var(--text-warning); }
+  .project-card { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-top: 6px; }
+  .project-title { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .project-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .project-skills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .skill-tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--surface-0); border: 0.5px solid var(--border); color: var(--text-secondary); }
+  .outcome-box { background: var(--bg-accent); border: 0.5px solid var(--border-accent); border-radius: 12px; padding: 1rem 1.25rem; margin-top: 6px; }
+  .outcome-title { font-size: 14px; font-weight: 500; color: var(--text-accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .outcome-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .outcome-list li { font-size: 13px; color: var(--text-primary); display: flex; align-items: flex-start; gap: 7px; line-height: 1.4; }
+  .outcome-list li::before { content: ''; display: block; min-width: 6px; height: 6px; border-radius: 50%; background: var(--fill-accent); margin-top: 5px; }
+  .progress-bar { height: 4px; background: var(--surface-0); border-radius: 2px; margin: 1.25rem 0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--fill-accent); transition: width 0.3s ease; }
+  .ask-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 1rem; padding: 6px 14px; font-size: 13px; cursor: pointer; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); }
+  .ask-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+</style>
+
+<h2 class="sr-only">30-day web development learning roadmap for complete beginners with 3+ hours daily</h2>
+
+<div class="roadmap">
+  <div class="header-tabs">
+    <button class="tab active" onclick="showWeek(1)">Week 1</button>
+    <button class="tab" onclick="showWeek(2)">Week 2</button>
+    <button class="tab" onclick="showWeek(3)">Week 3</button>
+    <button class="tab" onclick="showWeek(4)">Week 4</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:25%"></div></div>
+
+  <!-- WEEK 1 -->
+  <div class="week-panel active" id="week-1">
+    <div class="week-header">
+      <div class="week-badge" style="background:var(--bg-accent);font-size:22px;">🌐</div>
+      <div class="week-meta">
+        <div class="week-title">Week 1 — HTML foundations</div>
+        <div class="week-milestone">Days 1–7 · ~3 hrs/day</div>
+        <div class="milestone-badge"><i class="ti ti-flag" aria-hidden="true"></i> Milestone: Build your first webpage from scratch</div>
+      </div>
+    </div>
+    <div class="section-label">Daily tasks</div>
+    <div class="day-grid">
+      <div class="day-card"><div class="day-label">Day 1</div><div class="day-task">Set up VS Code, learn what HTML is & how browsers work</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 2</div><div class="day-task">Headings, paragraphs, lists, and links</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 3</div><div class="day-task">Images, divs, spans, semantic tags</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 4</div><div class="day-task">Forms, inputs, buttons, and tables</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 5</div><div class="day-task">HTML5 elements: header, nav, main, footer, article</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 6</div><div class="day-task">Build a personal profile page (HTML only)</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 7</div><div class="day-task">Review, fix bugs in your page, push to GitHub</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-list">
+      <div class="resource-item"><i class="ti ti-book resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">MDN Web Docs — HTML</div><div class="resource-desc">The gold-standard reference for all HTML elements</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-player-play resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">freeCodeCamp — Responsive Web Design</div><div class="resource-desc">Hands-on HTML exercises with instant feedback</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-device-tv resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">The Odin Project — Foundations</div><div class="resource-desc">Structured curriculum with Git setup included</div></div><span class="resource-type type-free">Free</span></div>
+    </div>
+    <div class="section-label">Week project</div>
+    <div class="project-card">
+      <div class="project-title"><i class="ti ti-user" aria-hidden="true" style="color:var(--text-accent)"></i> Personal profile page</div>
+      <div class="project-desc">A multi-section HTML page with your name, bio, a list of hobbies, a contact form, and a photo. No styling yet — focus purely on semantic structure.</div>
+      <div class="project-skills"><span class="skill-tag">HTML5</span><span class="skill-tag">Semantic markup</span><span class="skill-tag">Forms</span><span class="skill-tag">Git basics</span></div>
+    </div>
+  </div>
+
+  <!-- WEEK 2 -->
+  <div class="week-panel" id="week-2">
+    <div class="week-header">
+      <div class="week-badge" style="background:var(--bg-pro);font-size:22px;">🎨</div>
+      <div class="week-meta">
+        <div class="week-title">Week 2 — CSS & styling</div>
+        <div class="week-milestone">Days 8–14 · ~3 hrs/day</div>
+        <div class="milestone-badge"><i class="ti ti-flag" aria-hidden="true"></i> Milestone: Style a responsive multi-page site</div>
+      </div>
+    </div>
+    <div class="section-label">Daily tasks</div>
+    <div class="day-grid">
+      <div class="day-card"><div class="day-label">Day 8</div><div class="day-task">CSS selectors, properties, the box model</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 9</div><div class="day-task">Colors, typography, backgrounds, borders</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 10</div><div class="day-task">Flexbox layout — rows, columns, alignment</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 11</div><div class="day-task">CSS Grid — two-dimensional layouts</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 12</div><div class="day-task">Responsive design & media queries</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 13</div><div class="day-task">CSS transitions, hover effects, variables</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 14</div><div class="day-task">Style your Week 1 profile page end-to-end</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-list">
+      <div class="resource-item"><i class="ti ti-device-gamepad resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">Flexbox Froggy</div><div class="resource-desc">Learn flexbox by moving frogs — addictive and effective</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-device-gamepad resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">CSS Grid Garden</div><div class="resource-desc">Game-based grid layout practice</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-book resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">web.dev — Learn CSS</div><div class="resource-desc">Google's structured, bite-sized CSS course</div></div><span class="resource-type type-free">Free</span></div>
+    </div>
+    <div class="section-label">Week project</div>
+    <div class="project-card">
+      <div class="project-title"><i class="ti ti-layout" aria-hidden="true" style="color:var(--text-accent)"></i> Restaurant landing page</div>
+      <div class="project-desc">Design and build a 3-section landing page (hero, menu grid, contact) for a fictional restaurant. Must be fully responsive on mobile and desktop using Flexbox and Grid.</div>
+      <div class="project-skills"><span class="skill-tag">CSS</span><span class="skill-tag">Flexbox</span><span class="skill-tag">Grid</span><span class="skill-tag">Responsive</span><span class="skill-tag">Media queries</span></div>
+    </div>
+  </div>
+
+  <!-- WEEK 3 -->
+  <div class="week-panel" id="week-3">
+    <div class="week-header">
+      <div class="week-badge" style="background:var(--bg-warning);font-size:22px;">⚡</div>
+      <div class="week-meta">
+        <div class="week-title">Week 3 — JavaScript essentials</div>
+        <div class="week-milestone">Days 15–22 · ~3 hrs/day</div>
+        <div class="milestone-badge"><i class="ti ti-flag" aria-hidden="true"></i> Milestone: Build an interactive to-do list app</div>
+      </div>
+    </div>
+    <div class="section-label">Daily tasks</div>
+    <div class="day-grid">
+      <div class="day-card"><div class="day-label">Day 15</div><div class="day-task">Variables, data types, operators, console</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 16</div><div class="day-task">Functions, conditions, loops</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 17</div><div class="day-task">Arrays, objects, JSON basics</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 18</div><div class="day-task">DOM manipulation — selecting and changing elements</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 19</div><div class="day-task">Events — clicks, input, form submit handlers</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 20</div><div class="day-task">Fetch API & working with live data (async/await)</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 21</div><div class="day-task">LocalStorage — save user data in the browser</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 22</div><div class="day-task">Finish and polish your to-do app</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-list">
+      <div class="resource-item"><i class="ti ti-player-play resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">JavaScript.info</div><div class="resource-desc">The most thorough free JS textbook online — bookmark it</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-device-tv resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">Traversy Media — JS Crash Course</div><div class="resource-desc">Fast-paced YouTube intro, great for visual learners</div></div><span class="resource-type type-video">Video</span></div>
+      <div class="resource-item"><i class="ti ti-book resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">MDN — JavaScript reference</div><div class="resource-desc">Look up any method or built-in as you code</div></div><span class="resource-type type-docs">Docs</span></div>
+    </div>
+    <div class="section-label">Week project</div>
+    <div class="project-card">
+      <div class="project-title"><i class="ti ti-list-check" aria-hidden="true" style="color:var(--text-accent)"></i> Interactive to-do list app</div>
+      <div class="project-desc">Add, complete, and delete tasks. Filter by status (all / active / done). Tasks persist in LocalStorage so they survive page refresh. Fully styled with your CSS skills.</div>
+      <div class="project-skills"><span class="skill-tag">JavaScript</span><span class="skill-tag">DOM</span><span class="skill-tag">Events</span><span class="skill-tag">LocalStorage</span><span class="skill-tag">Array methods</span></div>
+    </div>
+  </div>
+
+  <!-- WEEK 4 -->
+  <div class="week-panel" id="week-4">
+    <div class="week-header">
+      <div class="week-badge" style="background:var(--bg-success);font-size:22px;">🚀</div>
+      <div class="week-meta">
+        <div class="week-title">Week 4 — Real project & deployment</div>
+        <div class="week-milestone">Days 23–30 · ~3 hrs/day</div>
+        <div class="milestone-badge"><i class="ti ti-flag" aria-hidden="true"></i> Milestone: Launch a live portfolio site on the web</div>
+      </div>
+    </div>
+    <div class="section-label">Daily tasks</div>
+    <div class="day-grid">
+      <div class="day-card"><div class="day-label">Day 23</div><div class="day-task">Plan your portfolio: pages, sections, color palette</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 24</div><div class="day-task">Build the hero section and navigation</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 25</div><div class="day-task">Projects section — cards linking to your Week 1–3 work</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 26</div><div class="day-task">About section, skills list, contact form with JS validation</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 27</div><div class="day-task">Add smooth scroll, dark mode toggle, and animations</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 28</div><div class="day-task">Test on mobile, fix responsiveness, cross-browser check</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 29</div><div class="day-task">Deploy to GitHub Pages or Netlify — go live!</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+      <div class="day-card"><div class="day-label">Day 30</div><div class="day-task">Share, get feedback, write down what to learn next</div><div class="day-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px"></i> 3 hrs</div></div>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-list">
+      <div class="resource-item"><i class="ti ti-brand-github resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">GitHub Pages</div><div class="resource-desc">Free hosting for static sites — push and it's live</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-cloud resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">Netlify</div><div class="resource-desc">Drag-and-drop deploy or connect your GitHub repo</div></div><span class="resource-type type-free">Free</span></div>
+      <div class="resource-item"><i class="ti ti-brand-css3 resource-icon" aria-hidden="true"></i><div class="resource-text"><div class="resource-name">CSS-Tricks — Portfolio tips</div><div class="resource-desc">Design patterns and ideas for developer portfolios</div></div><span class="resource-type type-free">Free</span></div>
+    </div>
+    <div class="section-label">Final outcome</div>
+    <div class="outcome-box">
+      <div class="outcome-title"><i class="ti ti-trophy" aria-hidden="true"></i> What you'll have by day 30</div>
+      <ul class="outcome-list">
+        <li>A live, publicly accessible portfolio website with a real URL</li>
+        <li>3 completed projects (profile page, restaurant site, to-do app)</li>
+        <li>Solid understanding of HTML, CSS, and vanilla JavaScript</li>
+        <li>A GitHub profile with committed code history</li>
+        <li>The skills to start learning React, frameworks, or backend development</li>
+      </ul>
+    </div>
+  </div>
+
+  <button class="ask-btn" onclick="sendPrompt('Can you give me more detail about the Week ' + currentWeek + ' project and tips on how to complete it?')">
+    <i class="ti ti-message" aria-hidden="true"></i> Ask about this week's project ↗
+  </button>
+</div>
+
+<script>
+  let currentWeek = 1;
+  const progressMap = { 1: '25%', 2: '50%', 3: '75%', 4: '100%' };
+
+  function showWeek(n) {
+    currentWeek = n;
+    document.querySelectorAll('.week-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('week-' + n).classList.add('active');
+    document.querySelectorAll('.tab')[n - 1].classList.add('active');
+    document.getElementById('progress-fill').style.width = progressMap[n];
+  }
+</script>
